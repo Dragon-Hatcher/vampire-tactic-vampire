@@ -16,6 +16,7 @@
 
 #include "Lib/Environment.hpp"
 #include "Lib/Stack.hpp"
+#include "Lib/Timer.hpp"
 #include "Shell/Statistics.hpp"
 
 #include "SaturationAlgorithm.hpp"
@@ -72,10 +73,18 @@ void PassiveClauseContainer::updateLimits(long long estReachableCnt)
   simulationInit();
 
   long long remains=estReachableCnt;
+  unsigned simulated = 0;
   while (simulationHasNext() && remains > 0)
   {
     simulationPopSelected();
     remains--;
+    // A beat for every 50 clauses the simulation selects, about what a beat is
+    // worth: under heartbeats LRS budgets its maintenance in beats, and a
+    // simulation reaching a few hundred thousand clauses would otherwise count
+    // for nothing.
+    if (++simulated % 50 == 0) {
+      Timer::beat();
+    }
   }
   bool atLeastOneLimitTightened = setLimitsFromSimulation();
   Clause::releaseAux();

@@ -257,6 +257,7 @@ protected:
   // start for the first activation, for the LRS estimate
   long _lrsStartTime = 0;
   long _lrsStartInstrs = 0;
+  unsigned long long _lrsStartBeats = 0;
 
   // counters
 

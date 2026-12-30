@@ -43,12 +43,14 @@ void LRS::afterUnprocessedLoop(unsigned popsElapsed)
     // microseconds and would round to zero milliseconds.
     auto startedAt = std::chrono::steady_clock::now();
     long startInstrs = Timer::elapsedMegaInstructions();
+    unsigned long long startBeats = Timer::elapsedBeats();
 
     long long estimatedReachable=estimatedReachableCount();
     if(estimatedReachable>=0) {
       _passive->updateLimits(estimatedReachable);
     }
 
+    _maintenanceBeats += Timer::elapsedBeats() - startBeats;
     _maintenanceMicros += std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::steady_clock::now() - startedAt).count();
     // Note this one is coarse: elapsedMegaInstructions() returns a value the timer
@@ -114,6 +116,14 @@ bool LRS::withinMaintenanceBudget()
   // microseconds, which is where float's 24-bit mantissa starts losing units.
   constexpr double MAINTENANCE_BUDGET = 0.05;
 
+  if (Timer::heartbeats()) {
+    // In beats, which the simulation counts (PassiveClauseContainer::updateLimits).
+    // Measured on the clock, whether an update was let through would depend on
+    // the machine and its load, and with it the limits, the clauses they discard
+    // and the proof.
+    unsigned long long spent = Timer::elapsedBeats() - _lrsStartBeats;
+    return _maintenanceBeats <= MAINTENANCE_BUDGET * spent;
+  }
   if (bindingResourceIsInstructions()) {
     long spent = Timer::elapsedMegaInstructions() - _lrsStartInstrs;
     return _maintenanceInstrs <= MAINTENANCE_BUDGET * spent;

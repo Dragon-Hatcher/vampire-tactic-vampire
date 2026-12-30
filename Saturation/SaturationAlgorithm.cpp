@@ -1289,6 +1289,7 @@ void SaturationAlgorithm::doOneAlgorithmStep()
   if (env.statistics->activations == 0) {
     _lrsStartTime = Timer::elapsedMilliseconds();
     _lrsStartInstrs = Timer::elapsedMegaInstructions();
+    _lrsStartBeats = Timer::elapsedBeats();
   }
 
   Clause* cl = nullptr;

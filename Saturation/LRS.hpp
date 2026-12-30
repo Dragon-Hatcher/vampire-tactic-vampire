@@ -45,10 +45,13 @@ private:
   unsigned _leftoverPops = 0;
 
   /** Running cost of limit maintenance, against which the -lmb budget is checked.
-   * Kept in both units because which one matters depends on which limit binds;
-   * see bindingResourceIsInstructions(). */
+   * Kept in each unit because which one matters depends on which limit binds;
+   * see bindingResourceIsInstructions(), and, for beats, withinMaintenanceBudget(). */
   long long _maintenanceMicros = 0;   //< microseconds spent in updates
   long _maintenanceInstrs = 0;        //< mega-instructions spent in updates
+  /** Under heartbeats the budget is in beats alone: the other two units are
+   * read off the machine, and a run is to be the same on any of them. */
+  unsigned long long _maintenanceBeats = 0;
 
   bool withinMaintenanceBudget();
   bool bindingResourceIsInstructions();
